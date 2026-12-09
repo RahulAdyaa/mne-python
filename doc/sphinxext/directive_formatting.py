@@ -4,59 +4,24 @@
 
 import re
 
+from docutils.parsers.rst import directives
 from mne_doc_utils import sphinx_logger
 
-# Recognised Sphinx directives (current as of v9.1.0)
-DIRECTIVE_NAMES = [
-    # Table of contents
-    "toctree",
-    # Admonitions, messages, warnings
-    "attention",
-    "caution",
-    "danger",
-    "error",
-    "hint",
-    "important",
-    "note",
-    "tip",
-    "warning",
-    "admonition",
-    "seealso",
-    # Changes between versions
-    "version-added",
-    "versionadded",
-    "versionchanged",
-    "version-changed",
-    "version-deprecated",
-    "deprecated",
-    "version-removed",
-    "versionremoved",
-    # Presentational
-    "rubric",
-    "centered",
-    "hlist",
-    # Code examples
-    "highlight",
-    "code-block",
-    "sourcecode",
-    "code",
-    "literalinclude",
-    # Glossary
-    "glossary",
-    # Meta-information
-    "sectionauthor",
-    "codeauthor",
-    # Index-generating markup
-    "index",
-    # Including content
-    "only",
-    # Tables
-    "tabularcolumns",
-    # Math
-    "math",
-    # Grammar production
-    "productionlist",
-]
+
+def _get_directive_names(app):
+    """Get the names of all directives known to Sphinx.
+
+    Includes those added by extensions (e.g., ``minigallery`` from sphinx-gallery).
+    """
+    # Directives built into docutils, and those registered by Sphinx and extensions
+    # (Sphinx itself checks the private ``_directives`` this way, see
+    # sphinx.util.docutils.is_directive_registered)
+    names = set(directives._directive_registry) | set(directives._directives)
+    # Directives of the standard and primary domains can be used without a prefix
+    for domain in ("std", app.config.primary_domain):
+        if domain:
+            names |= set(app.env.get_domain(domain).directives)
+    return names
 
 
 def setup(app):
@@ -76,6 +41,7 @@ def check_directive_formatting(*args):
     For args, see Sphinx events 'source-read' and 'autodoc-process-docstring'.
     """
     # Extract relevant info from args
+    app = args[0]
     if len(args) == 3:  # from source-read
         source_type = "File"
         name = args[1]
@@ -121,7 +87,7 @@ def check_directive_formatting(*args):
             # (links for files/sections take the same form, but are valid with a single
             # colon)
             directive_name = bad_colons.group(1)
-            if directive_name in DIRECTIVE_NAMES:
+            if directive_name in _get_directive_names(app):
                 sphinx_logger.warning(
                     f"{source_type} '{name}' has bad number of final colons (i.e., not "
                     f"2) in the directive '{bad_colons.group()}'"
