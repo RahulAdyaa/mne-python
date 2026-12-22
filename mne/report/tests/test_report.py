@@ -1171,6 +1171,8 @@ def test_manual_report_2d(tmp_path, invisible_fig, mpl_gc):
 
     with pytest.raises(ValueError, match="does not contain.*channel locations"):
         r.add_projs(info=info_no_ch_locs, title="Projs no chan locs")
+    with pytest.raises(ValueError, match="picks.*foo"):
+        r.add_projs(info=evokeds[1], title="Projs", joint=True, picks_trace="foo")
 
     # Drop locations from ICA
     ica_no_ch_locs = ica.copy()

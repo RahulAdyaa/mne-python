@@ -2187,6 +2187,7 @@ class Report:
             tags=tags,
             topomap_kwargs=topomap_kwargs,
             replace=replace,
+            picks_trace=picks_trace,
             joint=joint,
         )
 
