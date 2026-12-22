@@ -17,6 +17,7 @@ from scipy.io import loadmat
 
 from mne import Epochs, EvokedArray, create_info, find_events, pick_types, read_epochs
 from mne._fiff.constants import FIFF
+from mne.bem import fit_sphere_to_headshape
 from mne.channels import make_dig_montage
 from mne.datasets import testing
 from mne.io import RawArray, read_raw_fif
@@ -173,6 +174,11 @@ def test_csd_fif():
     assert "eeg" not in raw_csd
     new_eeg = raw_csd.get_data("csd")
     assert not (orig_eeg == new_eeg).any()
+
+    # sphere="auto" should use the fitted center in head coordinates
+    radius, origin_head, _ = fit_sphere_to_headshape(raw.info)
+    raw_fit = compute_current_source_density(raw, sphere=(*origin_head, radius))
+    assert_allclose(new_eeg, raw_fit.get_data("csd"))
 
     # reset the only things that should change, and assert objects are the same
     assert raw_csd.info["custom_ref_applied"] == FIFF.FIFFV_MNE_CUSTOM_REF_CSD

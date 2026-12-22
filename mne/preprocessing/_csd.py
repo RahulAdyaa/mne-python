@@ -147,9 +147,8 @@ def compute_current_source_density(
         )
 
     if isinstance(sphere, str) and sphere == "auto":
-        radius, origin_head, origin_device = fit_sphere_to_headshape(inst.info)
-        x, y, z = origin_head - origin_device
-        sphere = (x, y, z, radius)
+        radius, origin_head, _ = fit_sphere_to_headshape(inst.info)
+        sphere = (*origin_head, radius)
     try:
         sphere = np.array(sphere, float)
         x, y, z, radius = sphere
