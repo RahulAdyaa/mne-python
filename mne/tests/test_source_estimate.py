@@ -798,6 +798,8 @@ def test_stc_methods(kind, method):
         # low-passing means we need something more flexible
         corr = np.corrcoef(stc_new.data.ravel(), stc.data.ravel())[0, 1]
         assert 0.99 < corr < 1
+    with pytest.raises(ValueError, match="mode 'foo'|padtype"):
+        stc_new.resample(2 * o_sfreq, pad="foo", method=method)
 
 
 @testing.requires_testing_data

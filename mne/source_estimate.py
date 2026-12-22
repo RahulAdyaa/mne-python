@@ -1410,7 +1410,14 @@ class _BaseSourceEstimate(TimeMixin, FilterMixin):
         if data.dtype == np.float32:
             data = data.astype(np.float64)
         self.data = resample(
-            data, sfreq, o_sfreq, npad=npad, window=window, n_jobs=n_jobs, method=method
+            data,
+            sfreq,
+            o_sfreq,
+            npad=npad,
+            window=window,
+            n_jobs=n_jobs,
+            pad=pad,
+            method=method,
         )
 
         # adjust indirectly affected variables
