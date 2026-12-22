@@ -764,7 +764,11 @@ def test_plot_arrowmap(evoked):
         plot_arrowmap(evoked_eeg.data[:, 0], evoked.info)
     evoked_mag = evoked.copy().pick("mag")
     evoked_grad = evoked.pick("grad", exclude="bads")
-    plot_arrowmap(evoked_mag.data[:, 0], info_from=evoked_mag.info)
+    fig = plot_arrowmap(
+        evoked_mag.data[:, 0], info_from=evoked_mag.info, show_names=True
+    )
+    texts = [text.get_text() for text in fig.axes[0].texts]
+    assert texts == evoked_mag.ch_names
     plot_arrowmap(
         evoked_grad.data[:, 0], info_from=evoked_grad.info, info_to=evoked_mag.info
     )

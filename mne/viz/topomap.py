@@ -5415,6 +5415,8 @@ def plot_arrowmap(
         # OPM: pos holds radial-only positions; filter data to radial channels
         keep_mask = np.array([not n.endswith("_MERGE-REMOVE") for n in names])
         data = data[keep_mask]
+        names = [name for name, keep in zip(names, keep_mask) if keep]
+    names = _prepare_sensor_names(names, show_names)
     outlines = _make_head_outlines(sphere, pos, outlines, clip_origin)
     if axes is None:
         fig, axes = plt.subplots(layout="constrained")
@@ -5428,6 +5430,7 @@ def plot_arrowmap(
         cmap=cmap,
         cnorm=cnorm,
         sensors=sensors,
+        names=names,
         res=res,
         mask=mask,
         mask_params=mask_params,
